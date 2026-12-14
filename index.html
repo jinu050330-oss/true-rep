@@ -542,7 +542,7 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
   id('Ball').setAttribute('cx',436+tilt*137);id('Ball').setAttribute('fill',tilt?'#343539':'#728bf1');
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let progress=0,w,h,mobile,trigger;
+ let progress=0,w,h,mobile;
  function size(){
   w=stage.clientWidth;h=stage.clientHeight;
   if(!w||!h)return;
@@ -626,16 +626,13 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
  function fallback(){if(!root.offsetHeight)return;render(clamp(-root.getBoundingClientRect().top/Math.max(1,root.offsetHeight-h)))}
  function init(){
   size();
-  if(window.gsap&&window.ScrollTrigger){
-   gsap.registerPlugin(ScrollTrigger);
-   stage.style.position='relative';
-   const state={p:0};
-   const tween=gsap.to(state,{p:1,ease:'none',onUpdate:()=>render(state.p),scrollTrigger:{trigger:root,start:'top top',end:()=>'+='+Math.max(1,root.offsetHeight-stage.offsetHeight),pin:stage,pinSpacing:false,scrub:true,invalidateOnRefresh:true}});
-   trigger=tween.scrollTrigger;
-  }else{addEventListener('scroll',fallback,{passive:true});fallback()}
-  const ro=new ResizeObserver(()=>{if(root.offsetHeight){size();if(trigger)trigger.refresh();else fallback()}});ro.observe(root);ro.observe(stage);
+  // 고정은 CSS sticky(.story)에 맡기고, 진행률은 매 프레임 섹션 위치로 계산한다.
+  // (GSAP pin은 로드 시점의 시작 위치를 기억해 위쪽 이미지·영상이 늦게 로드되면 장면이 튀었다)
+  let queued=false;const onScroll=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;fallback()})}};
+  addEventListener('scroll',onScroll,{passive:true});fallback()
+  const ro=new ResizeObserver(()=>{if(root.offsetHeight){size();fallback()}});ro.observe(root);ro.observe(stage);
   // 너비만 바뀌는 경우(모바일 회전·기기 전환)에도 다시 계산해 인포그래픽을 가운데 유지
-  addEventListener('resize',()=>{size();if(trigger)trigger.refresh();else fallback()});
+  addEventListener('resize',()=>{size();fallback()});
   reduce.addEventListener('change',()=>render(progress));
  }
  addEventListener('load',init,{once:true});
@@ -677,9 +674,27 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
 #interaction .lab.top,#interaction .split h2{text-align:center}
 @media(max-width:860px){#interaction .ix{grid-template-columns:1fr}#v-about #interaction{height:auto;max-height:none}}
 </style>
+<style>
+#principles{background:var(--white);word-break:keep-all}
+#principles ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
+#principles .no{display:block;font-size:clamp(14px,1.1vw,18px);color:#1b36d3;font-variant-numeric:tabular-nums;font-weight:500}
+#principles h3{margin:clamp(28px,6vh,80px) 0 0;font-size:clamp(40px,4.4vw,80px);line-height:1;font-weight:400;letter-spacing:-.055em}
+#principles h3 span{display:block;margin-top:14px;font-size:clamp(17px,1.4vw,24px);letter-spacing:-.02em;color:var(--mute)}
+#principles p{margin-top:clamp(24px,5vh,64px);font-size:clamp(16px,1.25vw,21px);line-height:1.6;letter-spacing:-.025em;color:#3c3f45;max-width:17em}
+@media(max-width:820px){#principles ol{grid-template-columns:1fr;gap:0}#principles li+li{border-top:1px solid var(--line);margin-top:40px;padding-top:32px}#principles h3{margin-top:20px}#principles p{margin-top:16px}}
+</style>
+<section class="blk" id="principles" aria-label="Design principles">
+ <div class="in">
+  <ol>
+   <li><span class="no">01</span><h3>Intuitive<span>직관성</span></h3><p>움직임을 직관적으로 확인하는 운동 인터랙션</p></li>
+   <li><span class="no">02</span><h3>Consistent<span>일관성</span></h3><p>하드웨어와 소프트웨어를 연결하는 일관된 디자인</p></li>
+   <li><span class="no">03</span><h3>Accessible<span>접근성</span></h3><p>누구나 쉽게 제작하고 사용할 수 있는 구조</p></li>
+  </ol>
+ </div>
+</section>
 <section class="blk" id="interaction">
  <div class="in">
-  <p class="lab top">Key interaction</p>
+  <p class="lab top">Intuitive</p>
   <div class="split">
    <h2>전문적인 운동을, 누구나 직관적으로</h2>
    
@@ -718,7 +733,7 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
 #v-about #design-system{background:#f6f7fa;padding-block:max(92px,11vh) 6vh;word-break:keep-all}
 #design-system .dsWrap{width:min(86%,1320px);margin:auto}
 #design-system .dsIntro{text-align:center}
-#design-system .dsIntro span{color:#1b36d3;font-size:14px}
+#design-system .dsIntro span{color:var(--mute);font-size:14px}
 #design-system .dsIntro h2{font-size:clamp(36px,3.6vw,66px);line-height:1.12;letter-spacing:-.05em;font-weight:400;margin:10px 0 16px}
 #design-system p{font-size:clamp(15px,1.06vw,18px);line-height:1.6;color:#565b65;letter-spacing:-.025em;margin:0}
 #design-system .dsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin:6vh 0}
@@ -727,17 +742,46 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
 #design-system .dsPair .dsOut{height:65%}
 #design-system .dsPair .dsArrow{width:70%;justify-self:center;color:#9399a4}
 #design-system h3{font-size:clamp(22px,1.8vw,32px);font-weight:400;line-height:1.2;letter-spacing:-.035em;margin:0 0 12px}
-#design-system .dsBase{border-top:1px solid var(--line);padding-top:3vh;display:grid;grid-template-columns:1fr 1.5fr;gap:6%}
+#design-system .dsBase{border-top:1px solid var(--line);padding-top:3vh;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(36px,5vh,56px) 4%}
+#design-system .dsBase>div{grid-column:span 2;min-width:0}
+#design-system .dsBase>.dsWide{grid-column:span 3}
+#design-system .dsScale{margin-top:18px;border-top:1px solid var(--line)}
+#design-system .dsScale div,#design-system .dsSpace div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:#565b65}
+#design-system .dsScale b{font-weight:500;color:var(--ink);letter-spacing:-.02em}
+#design-system .dsRadius{display:flex;gap:12px;margin-bottom:18px}
+#design-system .dsRadius div{flex:1;font-size:13px;color:#565b65}
+#design-system .dsRadius i{display:block;height:56px;background:#e8edff;margin-bottom:8px}
+#design-system .dsSpace i{display:block;height:8px;background:#1b36d3;margin-left:auto}
+#design-system .dsSpace span{flex:none}
+#design-system .dsComp{display:grid;gap:18px}
+#design-system .dsComp small,#design-system .dsStates small{display:block;font-size:13px;color:#565b65;margin-top:6px}
+#design-system .dsModes{display:inline-flex;gap:4px;border-radius:40px;padding:4px;background:#ebebea}
+#design-system .dsPill{display:inline-flex;align-items:center;height:36px;padding:0 22px;border-radius:32px;font-size:13px;font-weight:600;color:#646770}
+#design-system .dsPill.on{color:#fff;background:#121317}
+#design-system .dsTicks{display:flex;gap:3px;height:14px}
+#design-system .dsTicks i{flex:1;border-radius:2px;background:#cbd3f0}
+#design-system .dsTicks i.on{background:#1b36d3}
+#design-system .dsTrack{position:relative;height:5px;background:#dededd;border-radius:6px;margin:6px 2px}
+#design-system .dsTrack i{position:absolute;inset-block:0;left:30%;width:28%;background:#8ea4fb;border-radius:4px}
+#design-system .dsTrack b{position:absolute;top:50%;left:46%;width:10px;height:10px;border-radius:50%;background:#101115;transform:translate(-50%,-50%)}
+#design-system .dsSource{display:flex;align-items:center;gap:8px;font-size:13px;color:#555960}
+#design-system .dsSource:before{content:"";width:7px;height:7px;border-radius:50%;background:#1b36d3}
+#design-system .dsStates{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
+#design-system .dsStates .dsPill{padding:0 18px;background:#ebebea}
+#design-system .dsStates .dsPill.on{background:#121317}
+#design-system .dsStates .hov{color:#1b36d3}
+#design-system .dsStates .foc{outline:2px solid #1b36d3;outline-offset:3px}
 #design-system h4{font-size:15px;font-weight:400;color:var(--mute);margin:0 0 14px}
 #design-system .dsType{display:flex;align-items:center;gap:9%;font-size:15px}
 #design-system .dsType b{font-size:clamp(42px,4.3vw,74px);font-weight:400;letter-spacing:-.07em;line-height:1}
 #design-system .dsColors{display:flex}
 #design-system .dsColors span{flex:1;padding:clamp(14px,1.6vw,27px) 8px;text-align:center;font-size:clamp(11px,.95vw,16px)}
-@media(max-width:850px){#design-system .dsGrid,#design-system .dsBase{grid-template-columns:1fr;gap:38px}#design-system .dsPair{max-width:380px;margin:0 auto 16px}#design-system .dsColors span{padding:14px 2px}#v-about #design-system{height:auto;max-height:none}}
+@media(max-width:1100px){#design-system .dsBase{grid-template-columns:1fr 1fr}#design-system .dsBase>div,#design-system .dsBase>.dsWide{grid-column:span 1}#design-system .dsBase>.dsWide:first-child{grid-column:1/-1}}
+@media(max-width:850px){#design-system .dsGrid,#design-system .dsBase{grid-template-columns:1fr;gap:38px}#design-system .dsBase>div,#design-system .dsBase>.dsWide{grid-column:auto}#design-system .dsPair{max-width:380px;margin:0 auto 16px}#design-system .dsColors span{padding:14px 2px}#v-about #design-system{height:auto;max-height:none}}
 </style>
 <section id="design-system" class="blk">
  <div class="dsWrap">
-  <div class="dsIntro"><span>Design System</span><h2>제품의 형태에서 읽는 운동 데이터</h2>
+  <div class="dsIntro"><span>Consistent</span><h2>제품의 형태에서 읽는 운동 데이터</h2>
   <p><strong style="color:#1B36D3;font-weight:inherit">TRUE REP</strong> 램프의 세로 리브와 두 운동 오브젝트의 형태를 대시보드에 담았습니다.</p></div>
   <div class="dsGrid">
    <article><div class="dsPair"><svg viewBox="430 190 350 850"><use href="#trRender"/></svg><svg class="dsOut" id="dsSignal" viewBox="0 0 160 100"></svg></div>
@@ -747,8 +791,24 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
    <article><div class="dsPair"><svg id="dsOrbit" viewBox="0 0 300 340"></svg><svg class="dsOut" id="dsTime" viewBox="0 0 104 104"></svg></div>
    <h3>Hold Time</h3><p>BALANCE 링의 원을 따라 리브 40개를 배치했습니다. 목표 범위에서 1초를 버틸 때마다 네 개씩 켜지고, 10초가 되면 원이 완성됩니다.</p></article>
   </div>
-  <div class="dsBase"><div><h4>Typography</h4><div class="dsType"><b>Aa 가</b><span>Inter Tight<br>Pretendard Variable</span></div></div>
-  <div><h4>Color Palette</h4><div class="dsColors"><span style="background:#1b36d3;color:white">#1B36D3</span><span style="background:#a3b5fa">#A3B5FA</span><span style="background:#0c0d0f;color:white">#0C0D0F</span><span style="background:#c3c6cc">#C3C6CC</span><span style="background:white">#FFFFFF</span></div></div></div>
+  <div class="dsBase">
+   <div class="dsWide"><h4>Color</h4><div class="dsColors"><span style="background:#1b36d3;color:white">#1B36D3</span><span style="background:#a3b5fa">#A3B5FA</span><span style="background:#0c0d0f;color:white">#0C0D0F</span><span style="background:#c3c6cc">#C3C6CC</span><span style="background:white">#FFFFFF</span></div></div>
+   <div class="dsWide"><h4>Typography</h4><div class="dsType"><b>Aa 가</b><span>Inter Tight<br>Pretendard Variable</span></div>
+    <div class="dsScale"><div><b>Number</b><span>94px Medium</span></div><div><b>Title</b><span>56px Medium</span></div><div><b>Card title</b><span>21px Medium</span></div><div><b>Caption</b><span>15px Regular</span></div></div></div>
+   <div><h4>Spacing &amp; Radius</h4>
+    <div class="dsRadius"><div><i style="border-radius:2px"></i>2px 눈금</div><div><i style="border-radius:18px"></i>18px 카드</div><div><i style="border-radius:28px"></i>40px 토글</div></div>
+    <div class="dsSpace"><div><span>카드 사이 12–20px</span><i style="width:20px"></i></div><div><span>카드 안쪽 16–32px</span><i style="width:32px"></i></div></div></div>
+   <div><h4>Components</h4><div class="dsComp" aria-hidden="true">
+    <div><span class="dsModes"><span class="dsPill on">BREAK</span><span class="dsPill">BALANCE</span></span><small>운동 모드 토글</small></div>
+    <div><div class="dsTicks"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>세트 진행 눈금</small></div>
+    <div><div class="dsTrack"><i></i><b></b></div><small>목표 범위 트랙</small></div>
+    <div><span class="dsSource">센서 연결됨</span></div></div></div>
+   <div><h4>Interaction States</h4><div class="dsStates" aria-hidden="true">
+    <div><span class="dsPill">BALANCE</span><small>기본</small></div>
+    <div><span class="dsPill hov">BALANCE</span><small>마우스 오버</small></div>
+    <div><span class="dsPill on">BALANCE</span><small>선택됨</small></div>
+    <div><span class="dsPill foc">BALANCE</span><small>키보드 포커스</small></div></div></div>
+  </div>
  </div>
 </section>
 
@@ -780,7 +840,7 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
 </style>
 <section class="blk" id="hardware">
  <div class="in">
-  <p class="lab top">Hardware design</p>
+  <p class="lab top">Accessibility</p>
   <div class="split">
    <h2>구조에서부터 시작되는 <span style="white-space:nowrap">Sports Equality.</span></h2>
    <p class="lead">쉽게 구할 수 있는 알루미늄 프로파일과 브라켓으로 제품을 구성했습니다. 제작과 조립의<br>진입장벽을 낮춰 누구나 전문적인 운동 경험에 접근할 수 있도록 설계했습니다.</p>
@@ -1420,6 +1480,7 @@ function setupReveals(){
 /* ===== TRAIN: Unity WebGL slot =====
    Expects Build/TRUE_REP.loader.js, .data, .framework.js, .wasm next to this page (uncompressed build). */
 let unityTried=false,player=null,currentMode=null,wantedMode='BREAK',switchPending=false,bridgeReady=false;
+let unityPhase='idle'; // idle | loading | ready | failed (스마트폰 뷰어 상태 표시용)
 function createTrainingUI(){
  const root=$('v-train'),get=k=>$('tr'+k),clamp=x=>Math.max(0,Math.min(1,x));
  const text=(key,v)=>{const el=get(key);if(el.textContent!==v)el.textContent=v};
@@ -1529,6 +1590,8 @@ text('Score','—');text('Flex','—');
  }
  function sample(e){
   const v=e.detail;
+  // 스마트폰 뷰어: 반복 수·유지 시간·상태는 PC 데이터만 사용 (휴대폰 Unity 자체 계산은 화면용)
+  if(window.TRUE_REP_VIEWER&&!v.remote)return;
   if(v.mode!==wantedMode||v.mode!==currentMode||switchPending||root.hidden)return;
   const now=performance.now(),sensor=v.source==='sensor',serialLevel=Number(sensorConnect.dataset.level);
   const level=clamp(sensor&&Number.isFinite(serialLevel)?serialLevel:v.level);
@@ -1699,22 +1762,57 @@ for(const btn of modeButtons)btn.addEventListener('click',()=>{
 renderMode();
 // TRUE REP Live 연동용 최소 브리지: 모드 상태 읽기 + 스마트폰 뷰어에서 PC 모드 따라가기
 window.trueRepLiveBridge=Object.freeze({
- state:()=>({wantedMode,currentMode,switchPending}),
- followRemoteMode(mode){if(!window.TRUE_REP_VIEWER)return;wantedMode=mode;currentMode=mode;switchPending=false;renderMode()}
+ state:()=>({wantedMode,currentMode,switchPending,unity:unityPhase}),
+ followRemoteMode(mode){
+  if(!window.TRUE_REP_VIEWER)return;
+  // Unity가 떠 있으면 PC와 같은 방식으로 SelectMode를 보내 화면 모드를 맞춘다
+  if(player&&bridgeReady){if(wantedMode!==mode){wantedMode=mode;renderMode()}syncMode();return}
+  wantedMode=mode;currentMode=mode;switchPending=false;renderMode()
+ },
+ // PC에서 초기화(새 세트)되면 휴대폰 Unity 장면도 처음 상태로: 다른 모드를 잠깐 불렀다가 기존 동기화로 되돌아온다
+ resetRemoteView(){
+  if(!window.TRUE_REP_VIEWER||!player||!bridgeReady||switchPending||currentMode!==wantedMode)return;
+  switchPending=true;player.SendMessage('TrueRepBridge','SelectMode',currentMode==='BREAK'?'BALANCE':'BREAK');
+ }
 });
 function loadUnity(){
- if(unityTried||window.TRUE_REP_VIEWER)return;unityTried=true;
+ if(unityTried)return;unityTried=true;
+ const viewer=!!window.TRUE_REP_VIEWER,GUARD='trueRepUnityLoading';
+ if(viewer){
+  // 직전 로딩 중 탭이 강제로 다시 열렸다면(iOS 메모리 부족) 같은 실패를 반복하지 않고 대시보드만 사용
+  let crashed=false;try{crashed=sessionStorage.getItem(GUARD)==='1'}catch{}
+  if(crashed){try{sessionStorage.removeItem(GUARD)}catch{}unityFallback('메모리가 부족해 3D 화면 없이 대시보드로 표시합니다.');return}
+  try{sessionStorage.setItem(GUARD,'1')}catch{}
+ }
+ unityPhase='loading';
+ const config={dataUrl:'Build/TRUE_REP.data?v=train-ui2',frameworkUrl:'Build/TRUE_REP.framework.js?v=train-ui2',codeUrl:'Build/TRUE_REP.wasm?v=train-ui2',streamingAssetsUrl:'StreamingAssets',companyName:'DefaultCompany',productName:'My project',productVersion:'0.1.0'};
+ if(viewer||matchMedia('(pointer:coarse)').matches){
+  // 모바일: 렌더 해상도를 최대 1.5배로 제한해 GPU·메모리 사용을 줄인다 (iPhone 기본 3배)
+  config.devicePixelRatio=Math.min(window.devicePixelRatio||1,1.5);
+ }
+ if(viewer)config.showBanner=(msg,type)=>{if(type==='error')console.warn('[Unity]',msg)};
  const s=document.createElement('script');s.src='Build/TRUE_REP.loader.js?v=train-ui2';
  s.onload=()=>{
-  $('ubar').hidden=false;$('uTitle').textContent='Loading TRAIN';$('uState').textContent='Loading';
-  createUnityInstance($('unity-canvas'),{dataUrl:'Build/TRUE_REP.data?v=train-ui2',frameworkUrl:'Build/TRUE_REP.framework.js?v=train-ui2',codeUrl:'Build/TRUE_REP.wasm?v=train-ui2',streamingAssetsUrl:'StreamingAssets',companyName:'DefaultCompany',productName:'My project',productVersion:'0.1.0'},p=>{$('ubarI').style.width=Math.round(p*100)+'%'})
-  .then(u=>{player=u;syncMode();const f=$('uFull');f.hidden=false;f.onclick=()=>{const view=$('v-train');if(view.requestFullscreen){if(document.fullscreenElement)document.exitFullscreen();else view.requestFullscreen().catch(()=>u.SetFullscreen(1))}else u.SetFullscreen(1)}})
-  .catch(e=>{$('uTitle').textContent='Unity 빌드를 불러오지 못했습니다.';$('uState').textContent=String(e).slice(0,120)});
+  $('ubar').hidden=false;$('uTitle').textContent=viewer?'3D 화면을 불러오는 중 0%':'Loading TRAIN';$('uState').textContent='Loading';
+  createUnityInstance($('unity-canvas'),config,p=>{$('ubarI').style.width=Math.round(p*100)+'%';if(viewer&&unityPhase==='loading')$('uTitle').textContent='3D 화면을 불러오는 중 '+Math.round(p*100)+'%'})
+  .then(u=>{player=u;unityPhase='ready';
+   if(viewer)setTimeout(()=>{try{sessionStorage.removeItem(GUARD)}catch{}},15000);
+   syncMode();const f=$('uFull');f.hidden=viewer&&!document.fullscreenEnabled;f.onclick=()=>{const view=$('v-train');if(view.requestFullscreen){if(document.fullscreenElement)document.exitFullscreen();else view.requestFullscreen().catch(()=>u.SetFullscreen(1))}else u.SetFullscreen(1)}})
+  .catch(e=>{
+   if(viewer){try{sessionStorage.removeItem(GUARD)}catch{}unityFallback('3D 화면을 불러오지 못해 대시보드로 표시합니다.');console.warn(e);return}
+   $('uTitle').textContent='Unity 빌드를 불러오지 못했습니다.';$('uState').textContent=String(e).slice(0,120)});
  };
- s.onerror=()=>{$('uTitle').textContent='Unity 파일을 열 수 없습니다.';$('uState').textContent='로컬 서버에서 TRAIN을 열어 주세요.'};
+ s.onerror=()=>{
+  if(viewer){try{sessionStorage.removeItem(GUARD)}catch{}unityFallback('3D 화면을 불러오지 못해 대시보드로 표시합니다.');return}
+  $('uTitle').textContent='Unity 파일을 열 수 없습니다.';$('uState').textContent='로컬 서버에서 TRAIN을 열어 주세요.'};
  document.body.appendChild(s);
 }
-
+// 스마트폰 뷰어 전용: Unity 없이 기존 대시보드(카드·그래프)로 계속 표시
+function unityFallback(msg){
+ unityPhase='failed';player=null;
+ $('ubox').hidden=false;$('ubar').hidden=true;
+ $('uTitle').textContent=msg;$('uState').textContent=msg;
+}
 /* ===== ABOUT: BREAK and BALANCE previews ===== */
 (()=>{
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -1867,7 +1965,7 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
    animation-range:normal,exit 0% exit 48%;
   }
   #v-about #about .giant-wrap .hgiant{animation-delay:110ms,0s;animation-range:normal,exit 6% exit 58%}
-  #v-about :is(.bg-copy h2,.copy h2,.intro-lines span,.split h2,.dsIntro h2,#end h2,.bg-desc,.copy p,.tagline,.split .lead,.dsIntro p,#end .kr,.lab.top,.dsIntro>span,.ix h3,.ix .one,.dsGrid h3,.dsGrid p,.dsBase h4,.samples h3,#end .giant){
+  #v-about :is(.bg-copy h2,.copy h2,.intro-lines span,.split h2,.dsIntro h2,#end h2,.bg-desc,.copy p,.tagline,.split .lead,.dsIntro p,#end .kr,.lab.top,.dsIntro>span,.ix h3,.ix .one,.dsGrid h3,.dsGrid p,.dsBase h4,.samples h3,#principles .no,#principles h3,#principles p,#end .giant){
    animation:textRise 1s cubic-bezier(.3,.05,.2,1) backwards,textAway 1s ease-in forwards;
    animation-timeline:view(),view();
    animation-range:entry 0% cover var(--type-end,24%),exit 0% exit 100%;
@@ -1892,7 +1990,7 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
 (()=>{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
  const SEL=['.bg-copy h2','.copy h2','.split h2','.dsIntro h2','#end h2','h2.intro-lines','.lab.top',
-  '.bg-desc','.copy p','.tagline','.split .lead','.dsIntro p','#end .kr','.ix h3','.ix .one','.dsGrid h3','.dsGrid p','.dsBase h4','.samples h3']
+  '.bg-desc','.copy p','.tagline','.split .lead','.dsIntro p','#end .kr','.ix h3','.ix .one','.dsGrid h3','.dsGrid p','.dsBase h4','.samples h3','#principles .no','#principles h3','#principles p']
   .map(s=>'#v-about '+s).join(',');
  const SKIP='#about,#system,#concept-brand .hgiant,.later';
  const els=[...document.querySelectorAll(SEL)].filter(el=>!el.closest(SKIP)&&el.textContent.trim());
@@ -2003,7 +2101,9 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
     ========================================================= */
  if(window.TRUE_REP_VIEWER){
   const {sessionId,pairSecret}=window.TRUE_REP_VIEWER;
-  const status=msg=>{const t=$('uTitle');if(t)t.textContent=msg};
+  // 상태 문구: Unity 로딩 중에는 진행률을 가리지 않고, 3D 화면이 뜬 뒤에는 아래 상태 줄에 표시
+  const status=msg=>{const ph=window.trueRepLiveBridge.state().unity,t=$('uTitle'),u=$('uState');
+   if(ph==='ready'){if(u)u.textContent=msg}else if(ph!=='loading'&&t)t.textContent=msg};
   // 읽기 전용: 센서 연결·모드 변경 등 쓰기 동작을 막는다
   const sensorBtn=$('sensorConnect');if(sensorBtn)sensorBtn.hidden=true;
   document.querySelectorAll('#v-train .modes button').forEach(b=>{b.disabled=true;b.title='PC에서 선택한 모드를 따라갑니다'});
@@ -2017,7 +2117,10 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
    const st=window.trueRepLiveBridge.state();
    if(st.wantedMode!==mode||st.currentMode!==mode)window.trueRepLiveBridge.followRemoteMode(mode);
    const level=clamp01(Number(row.level)||0),reps=Math.max(0,row.rep_count|0),hold=Math.max(0,Number(row.hold_seconds)||0),seq=row.reset_seq|0;
-   if(seq!==lastSeq){lastSeq=seq;armed=true;lastReps=reps}
+   if(seq!==lastSeq){
+    // 같은 모드에서 세트가 새로 시작됐을 때만 Unity 장면 초기화 (모드 변경은 위 followRemoteMode가 처리)
+    if(lastSeq!==null&&st.wantedMode===mode)window.trueRepLiveBridge.resetRemoteView();
+    lastSeq=seq;armed=true;lastReps=reps}
    // Supabase 테이블에 없는 BREAK의 armed / BALANCE의 stable은 기존 기준(0.80·0.20 / 0.45–0.55)으로 복원
    if(mode==='BREAK'){
     if(reps>lastReps)armed=false;
@@ -2026,10 +2129,50 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
    lastReps=reps;
    const stable=mode==='BALANCE'&&level>=.45&&level<=.55;
    window.dispatchEvent(new CustomEvent('truerep-sample',{detail:{level,reps,hold,stable,armed,source:'sensor',epoch:seq,mode,remote:true,completed:!!row.completed}}));
+   // 휴대폰 Unity에는 PC의 센서값만 전달 (화면 표현용)
+   feedUnity(level,mode,reps);
    status(row.completed?'운동 완료 · PC 세션 실시간 보기':'PC 세션 실시간 보기 · 읽기 전용');
    clearTimeout(staleTimer);
    staleTimer=setTimeout(()=>status('PC에서 새 데이터가 오지 않고 있습니다.'),6000);
   }
+  /* 휴대폰 Unity 화면 동기화
+     - 평소: PC 센서값을 ReceiveFlexion으로 그대로 전달
+     - BREAK에서 Unity가 센 횟수가 PC와 1.2초 넘게 다르면 화면을 PC 횟수에 맞춘다
+       (모자라면 굽힘·폄 입력을 넣어 기둥을 무너뜨리고, 넘치면 장면을 초기화한 뒤 다시 맞춘다) */
+  let unityReps=0,lagSince=0,driving=false,lastLevel=0;
+  addEventListener('truerep-sample',e=>{if(!e.detail.remote)unityReps=e.detail.reps|0});
+  addEventListener('truerep-ready',()=>{unityReps=0;lagSince=0});
+  const sendLevel=v=>{try{return window.trueRepTraining.receiveSensorLevel(v)}catch(e){return false}};
+  const hold=(v,ms)=>new Promise(res=>{const end=performance.now()+ms;const tick=()=>{sendLevel(v);performance.now()<end?setTimeout(tick,50):res()};tick()});
+  async function catchUp(){
+   driving=true;
+   try{
+    for(let i=0;i<12;i++){
+     const target=Math.max(0,(lastRow&&lastRow.rep_count)|0),st=window.trueRepLiveBridge.state();
+     if(unityReps>=target||st.switchPending||st.currentMode!=='BREAK'||st.unity!=='ready')break;
+     await hold(1,650);await hold(0,650);
+    }
+   }finally{driving=false;lagSince=0;sendLevel(lastLevel)}
+  }
+  function feedUnity(level,mode,reps){
+   lastLevel=level;
+   if(driving)return;
+   const st=window.trueRepLiveBridge.state();
+   if(st.unity!=='ready'||st.switchPending)return;
+   if(mode==='BREAK'&&unityReps!==reps){
+    const now=performance.now();
+    if(!lagSince)lagSince=now;
+    else if(now-lagSince>1200){
+     lagSince=0;
+     if(unityReps>reps)window.trueRepLiveBridge.resetRemoteView();else{catchUp();return}
+    }
+   }else lagSince=0;
+   sendLevel(level);
+  }
+  // PC가 멈춰 새 값이 오지 않아도 화면 횟수 점검은 계속
+  setInterval(()=>{if(lastRow&&!document.hidden)feedUnity(lastLevel,String(lastRow.mode).toLowerCase()==='balance'?'BALANCE':'BREAK',Math.max(0,lastRow.rep_count|0))},400);
+  // Unity 장면 전환(모드 변경·세트 초기화) 중에 받은 값은 버려지므로, 전환이 끝나면 마지막 PC 값을 다시 반영
+  addEventListener('truerep-ready',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(lastRow)apply(lastRow)})));
   (async()=>{
    try{
     const client=await getClient();
