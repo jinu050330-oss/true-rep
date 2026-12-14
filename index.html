@@ -1618,7 +1618,7 @@ text('Score','—');text('Flex','—');
   }
   latest={...v,timestamp:Date.now(),level};
   if(sensor)window.dispatchEvent(new CustomEvent('truerep:measurement',{detail:{...latest}}));
-  if(now-lastDraw<65&&lastValue===level)return;
+  if(!v.remote&&now-lastDraw<65&&lastValue===level)return;
   lastDraw=now;lastValue=level;
   text('Source',sensor?'외부 센서 입력':'키보드 입력 · 센서 미연결');
   get('Source').classList.toggle('connected',sensor);
@@ -2066,7 +2066,8 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
   publishableKey:'sb_publishable_7KX67CU5O7GUq7H4s-IFOw_muquexj6',
   // 스마트폰이 접속할 수 있는 이 페이지의 주소(배포 URL 또는 https 터널). 비우면 현재 주소 사용.
   viewerBaseUrl:'https://jinu050330-oss.github.io/true-rep/',
-  maxHz:10,
+  maxHz:10,           // DB(true_rep_live) 저장 주기 상한: 최신 상태 저장·재접속 복구용
+  broadcastHz:20,     // 비공개 Realtime Broadcast 전송 주기 상한: 휴대폰 실시간 표시용
   pairTtlMinutes:10
  };
  const LIB_SUPABASE='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -2093,7 +2094,7 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
   if(problem)return Promise.reject(new Error(problem));
   return clientPromise||(clientPromise=(async()=>{
    await loadScript(LIB_SUPABASE);
-   const client=window.supabase.createClient(CONFIG.url,CONFIG.publishableKey,{auth:{persistSession:true,autoRefreshToken:true},realtime:{params:{eventsPerSecond:10}}});
+   const client=window.supabase.createClient(CONFIG.url,CONFIG.publishableKey,{auth:{persistSession:true,autoRefreshToken:true},realtime:{params:{eventsPerSecond:40}}});
    // Supabase Auth: 익명 로그인 (RLS가 auth.uid()로 PC 소유자 / 스마트폰 뷰어를 구분)
    const {data:{session}}=await client.auth.getSession();
    if(!session){const {error}=await client.auth.signInAnonymously();if(error)throw new Error('익명 로그인 실패: '+error.message)}
@@ -2193,15 +2194,32 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
     const {data:row,error}=await client.from('true_rep_live').select('*').eq('session_id',sessionId).maybeSingle();
     if(error){status('세션을 읽을 수 없습니다: '+error.message);return}
     if(row)apply(row);else status('PC에서 운동을 시작하면 표시됩니다.');
-    client.channel('true-rep-live:'+sessionId)
-     .on('postgres_changes',{event:'*',schema:'public',table:'true_rep_live',filter:'session_id=eq.'+sessionId},payload=>apply(payload.new))
-     .subscribe(state=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('실시간 연결이 끊겼습니다. 다시 연결하는 중…')});
+    /* 실시간 수신
+       1) 비공개 Broadcast 채널(true-rep:<세션>): PC가 보낸 상태를 바로 표시 (RLS로 페어링된 뷰어만 수신)
+       2) DB 변경(postgres_changes)·재조회: Broadcast가 2초 넘게 끊겼을 때와 재접속 복구용.
+          Broadcast가 살아 있을 때 늦게 도착한 DB 값은 무시해 화면 값이 뒤로 가지 않게 한다. */
+    let lastBroadcast=-Infinity,lastT=0,joined=false,fellBack=false;
+    const fromDb=row=>{if(row&&performance.now()-lastBroadcast>2000)apply(row)};
+    const refetch=async()=>{const {data}=await client.from('true_rep_live').select('*').eq('session_id',sessionId).maybeSingle();fromDb(data)};
+    const dbFilter={event:'*',schema:'public',table:'true_rep_live',filter:'session_id=eq.'+sessionId};
+    const lost=state=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('실시간 연결이 끊겼습니다. 다시 연결하는 중…')};
+    // 서버에 비공개 채널 설정(SQL)이 아직 없으면 기존 DB 변경 구독 방식으로 동작
+    const legacy=()=>client.channel('true-rep-live:'+sessionId).on('postgres_changes',dbFilter,p=>fromDb(p.new)).subscribe(lost);
+    const {data:{session:auth}}=await client.auth.getSession();
+    if(auth)client.realtime.setAuth(auth.access_token);
+    const live=client.channel('true-rep:'+sessionId,{config:{private:true}})
+     .on('broadcast',{event:'state'},({payload})=>{
+      if(!payload||payload.session_id!==sessionId||(payload.t&&payload.t<lastT))return;
+      lastT=payload.t||lastT;lastBroadcast=performance.now();apply(payload);
+     })
+     .on('postgres_changes',dbFilter,p=>fromDb(p.new))
+     .subscribe(state=>{
+      if(state==='SUBSCRIBED'){if(joined)refetch();joined=true;return}
+      if(!joined&&!fellBack&&(state==='CHANNEL_ERROR'||state==='TIMED_OUT')){fellBack=true;client.removeChannel(live);legacy();return}
+      lost(state);
+     });
     // 화면이 다시 보일 때 최신 값으로 보정
-    document.addEventListener('visibilitychange',async()=>{
-     if(document.hidden)return;
-     const {data}=await client.from('true_rep_live').select('*').eq('session_id',sessionId).maybeSingle();
-     if(data)apply(data);
-    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refetch()});
    }catch(e){status(e.message)}
   })();
   return;
@@ -2243,7 +2261,30 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
   })().catch(e=>{sessionPromise=null;throw e}));
  }
 
+ // --- 비공개 Realtime Broadcast: 휴대폰에 낮은 지연으로 전달 (DB 저장과 별도, 같은 state를 보냄) ---
+ let bc=null,bcReady=false,bcTimer=0,bcLast=-Infinity;
+ async function openBroadcast(){
+  const client=await getClient();
+  const {data:{session:auth}}=await client.auth.getSession();
+  if(auth)client.realtime.setAuth(auth.access_token);
+  bc=client.channel('true-rep:'+session.id,{config:{private:true,broadcast:{self:false,ack:false}}});
+  bc.subscribe(s=>{bcReady=s==='SUBSCRIBED';if(bcReady)sendBroadcast()});
+ }
+ function sendBroadcast(){
+  bcTimer=0;
+  if(!bcReady||!session)return;   // 채널에 들어가기 전에는 보내지 않음 (HTTP 대체 전송 방지)
+  bcLast=performance.now();
+  bc.send({type:'broadcast',event:'state',payload:{session_id:session.id,...state,level:Math.round(state.level*1000)/1000,hold_seconds:Math.round(state.hold_seconds*100)/100,t:Date.now()}});
+ }
+ function scheduleBroadcast(){
+  if(session&&!bc){bc=true;openBroadcast().catch(()=>{bc=null})}
+  if(!bcReady||bcTimer)return;
+  bcTimer=setTimeout(sendBroadcast,Math.max(0,1000/CONFIG.broadcastHz-(performance.now()-bcLast)));
+ }
+ // 값이 그대로여도 1초마다 보내 휴대폰이 연결 상태를 알 수 있게 한다
+ setInterval(()=>{if(bcReady&&performance.now()-bcLast>1000)sendBroadcast()},500);
  function schedule(){
+  scheduleBroadcast();
   dirty=true;
   if(!session||inFlight||timer)return;
   const wait=Math.max(0,1000/CONFIG.maxHz-(performance.now()-lastSent));
