@@ -1,0 +1,12 @@
+# secrets / local env (never commit)
+.env
+.env.*
+*.pem
+*.key
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+# empty Unity plugin placeholder
+UnityWebGL/
