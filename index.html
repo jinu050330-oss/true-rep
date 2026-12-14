@@ -238,7 +238,7 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
    <div class="hgiant" aria-label="TRUE REP"><span>TRUE REP</span></div>
   </div>
  </div>
- <div class="pic"><img src="assets/hero-profile-cutout.png" alt="TRUE REP LAMP의 T슬롯 알루미늄 프로파일 기둥 클로즈업. 흰 상판 아래로 푸른빛이 새어 나온다."></div>
+ <div class="pic"><img src="assets/hero-profile-5hole-cutout.png" alt="TRUE REP LAMP의 T슬롯 알루미늄 프로파일 기둥 클로즈업. 흰 상판 아래로 푸른빛이 새어 나온다."></div>
 </section>
 
 
@@ -476,7 +476,7 @@ header.compact .nc b a:is(:hover,[aria-current]){color:white}
  <div class="key">Human Motion</div><div class="key">Data Processing</div><div class="key">Digital Feedback</div><div class="key">Physical Feedback</div>
  <article class="words"><h2>움직임을<br>감지합니다.</h2><p>팔꿈치를 굽히면 플렉스 센서도 함께 휘어집니다. 휘어진 정도에 따라 센서의 저항값이 달라집니다.</p></article>
  <article class="words"><h2>움직임을 데이터로<br>변환합니다.</h2><p>Arduino가 읽은 센서값을 USB로 전송합니다.<br>Unity는 이 값을 0부터 1까지의 Level로 바꿉니다.</p></article>
- <article class="words"><h2>화면이 움직임에<br>반응합니다.</h2><p>BREAK에서는 팔을 굽혔다 펼 때마다 기둥이 한 칸씩 무너집니다. BALANCE에서는 Level을 0.45~0.55로 유지해 공의 균형을 잡습니다.</p></article>
+ <article class="words"><h2>화면이 움직임에<br>반응합니다.</h2><p>BREAK에서는 팔을 굽혔다 펼 때마다 기둥이 한 칸씩 무너집니다. BALANCE에서는 Level을 0.10~0.90으로 유지해 공의 균형을 잡습니다.</p></article>
  <article class="words"><h2>빛으로 움직임을<br>느낍니다.</h2><p>Level이 높아질수록 TRUE REP LAMP의 세로 코어가 밝아집니다. 화면에서 눈을 떼도 빛으로 변화를 알 수 있습니다.</p></article>
  <article class="words"><h2>하나의 통합된 시스템으로<br><span>누구나 전문가처럼</span></h2></article>
  <div class="index" aria-hidden="true">SYSTEM<i><b></b></i><span>01 / 05</span></div>
@@ -1520,6 +1520,16 @@ function createTrainingUI(){
   });
  }
  let history=[],epoch=-1,mode='',iso=false,live=false,lastDraw=-Infinity,lastValue,latest=null,activeZone='';
+ // BALANCE 유지 범위: Unity 판정(BalanceInteraction)·Supabase 값과 같은 0.10~0.90 기준.
+ // Hold Time은 PC Unity가 계산한 값(PC) 또는 PC가 Supabase로 보낸 값(휴대폰)을 그대로 표시한다.
+ const HOLD_LOW=.1,HOLD_HIGH=.9;
+ const holdIn=level=>level>=HOLD_LOW&&level<=HOLD_HIGH;
+ function paintHold(hold,level){
+  const score=Math.min(10,Math.max(0,Number(hold)||0)),complete=score>=10;
+  text('Score',(Math.floor(score*10)/10).toFixed(1));
+  paintGauge(clamp(score/10));
+  text('Cue',complete?'10초 유지 완료':holdIn(level)?'지금 위치를 유지하세요':level<HOLD_LOW?'팔을 조금 더 굽히세요':'팔을 조금 더 펴세요');
+ }
  const curve=get('Curve'),band=get('BandUI');
  function zone(low,high,phase){
   const key=low+'-'+high;
@@ -1571,7 +1581,7 @@ text('Score','—');text('Flex','—');
 
   buildGauge();
   text('Cue','운동을 준비하고 있어요.');get('Marker').hidden=true;
-  zone(...(iso?[.45,.55,'유지']:[.8,1,'굽히기']));
+  zone(...(iso?[HOLD_LOW,HOLD_HIGH,'유지']:[.8,1,'굽히기']));
   example();
  }
  function plot(now){
@@ -1616,17 +1626,13 @@ text('Score','—');text('Flex','—');
   text('Flex',level.toFixed(2));
   bars.forEach((bar,i)=>bar.classList.toggle('on',i<Math.round(level*40)));
   get('Marker').hidden=false;get('Marker').style.left=(level*100)+'%';
-  const score=iso?v.hold:v.reps,pct=clamp(score/10),complete=score>=10;
-  if(!iso)zone(...(v.armed?[.8,1,'굽히기']:[0,.2,'펴기']));
-  text('Score',iso?(Math.floor(score*10)/10).toFixed(1):String(score));
-
-
-  paintGauge(pct);
-
   if(iso){
-
-  text('Cue',complete?'10초 유지 완료':v.stable?'지금 위치를 유지하세요':level<.45?'팔을 조금 더 굽히세요':level>.55?'팔을 조금 더 펴세요':'목표 범위에 들어왔어요');
+  paintHold(v.hold,level);
   }else{
+  const score=v.reps,pct=clamp(score/10),complete=score>=10;
+  zone(...(v.armed?[.8,1,'굽히기']:[0,.2,'펴기']));
+  text('Score',String(score));
+  paintGauge(pct);
 
 
   text('Cue',complete?'10회 완료':v.armed?'팔을 굽혀 0.80에 도달하세요':'0.20까지 팔을 펴세요');
@@ -2121,13 +2127,13 @@ header .nc .submenu,#v-about :is(figure,img,.pic,.dsColors,.hwPhotos svg,figure 
     // 같은 모드에서 세트가 새로 시작됐을 때만 Unity 장면 초기화 (모드 변경은 위 followRemoteMode가 처리)
     if(lastSeq!==null&&st.wantedMode===mode)window.trueRepLiveBridge.resetRemoteView();
     lastSeq=seq;armed=true;lastReps=reps}
-   // Supabase 테이블에 없는 BREAK의 armed / BALANCE의 stable은 기존 기준(0.80·0.20 / 0.45–0.55)으로 복원
+   // Supabase 테이블에 없는 BREAK의 armed / BALANCE의 stable은 기준(0.80·0.20 / 0.10–0.90)으로 복원
    if(mode==='BREAK'){
     if(reps>lastReps)armed=false;
     if(armed&&level>=.8)armed=false;else if(!armed&&level<=.2)armed=true;
    }
    lastReps=reps;
-   const stable=mode==='BALANCE'&&level>=.45&&level<=.55;
+   const stable=mode==='BALANCE'&&level>=.1&&level<=.9;
    window.dispatchEvent(new CustomEvent('truerep-sample',{detail:{level,reps,hold,stable,armed,source:'sensor',epoch:seq,mode,remote:true,completed:!!row.completed}}));
    // 휴대폰 Unity에는 PC의 센서값만 전달 (화면 표현용)
    feedUnity(level,mode,reps);
