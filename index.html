@@ -4014,5 +4014,36 @@ html body #v-train .source:before{border-radius:50%}
  html body #v-train #liveConnect{grid-column:2}
 }
 </style>
+<style id="mp-hw-ad">
+/* hardware: one neutral grade across video + detail photos */
+html body #v-about>section#hardware.blk .in>.hwVideo,html body #v-about>section#hardware.blk .in>.hwPhotos>svg{filter:saturate(.14) contrast(1.06) brightness(1.01);background:transparent!important}
+@media(min-width:701px){html body #v-about>section#hardware.blk .in>.hwPhotos{gap:clamp(8px,.8vw,12px)!important}}
+@media(max-width:700px){html body #v-about>section#hardware.blk .in>.hwPhotos{gap:8px!important;margin-top:8px!important}}
+</style>
+<style id="mp-train-transition">
+/* ABOUT <-> TRAIN: customises the router's existing View Transition (CSS only) */
+@media(prefers-reduced-motion:no-preference){
+ header{view-transition-name:mp-nav}
+ ::view-transition-group(mp-nav){animation-duration:.7s;animation-timing-function:cubic-bezier(.7,0,.2,1)}
+ ::view-transition-old(mp-nav),::view-transition-new(mp-nav){height:100%;animation-duration:.35s}
+ ::view-transition-group(root){animation-duration:.8s}
+ ::view-transition-old(root){animation:.8s cubic-bezier(.7,0,.2,1) both mpVtOut}
+ ::view-transition-new(root){animation:.8s cubic-bezier(.7,0,.2,1) both mpVtIn}
+ @keyframes mpVtOut{to{opacity:.35;scale:.97;translate:0 -3%}}
+ @keyframes mpVtIn{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+ /* TRAIN content enters in sequence each time the view is shown */
+ body.tr #v-train :is(h1,.modes,.readout,.ringCard,.rail:not(.goal) .cell:not(.readout),#sensorConnect,#liveConnect,.focus>.trow,.cue),body.tr #v-train+.chart,body.tr #v-train .chart{animation:mpTrIn .7s cubic-bezier(.2,.7,.2,1) both}
+ body.tr #v-train h1{animation-delay:.38s}
+ body.tr #v-train .modes{animation-delay:.44s}
+ body.tr #v-train .readout{animation-delay:.5s}
+ body.tr #v-train .ringCard{animation-delay:.56s}
+ body.tr #v-train .rail:not(.goal) .cell:not(.readout){animation-delay:.62s}
+ body.tr #v-train #sensorConnect{animation-delay:.68s}
+ body.tr #v-train #liveConnect{animation-delay:.72s}
+ body.tr #v-train :is(.focus>.trow,.cue){animation-delay:.78s}
+ body.tr #v-train .chart{animation-delay:.86s}
+ @keyframes mpTrIn{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+}
+</style>
 </body>
 </html>
