@@ -405,85 +405,118 @@ header:has(~ #v-about:not([hidden])):not(.compact) .in{padding-inline:calc(var(-
   <p class="mp-rvl-copy" data-rv style="--rvd:.25s">누구나, 어디에서나, 전문적으로.</p>
  </div>
 </section>
-<section id="connected" class="sys" aria-label="The System">
+<section id="connected" class="sys" aria-label="System">
  <div class="sys-in">
   <div class="sys-head">
    <h2 data-rv>하나의 움직임, 연결된 피드백.</h2>
    <p data-rv style="--rvd:.1s">사용자의 움직임을 센서가 감지하고, 빛과 디지털 인터페이스를 통해 실시간으로 전달합니다.</p>
   </div>
-  <div class="sys-strip">
-   <figure class="sys-f f-sense" data-rv>
+  <div class="sys-rows">
+   <article class="sys-row r-sense">
     <div class="sys-m"><img src="assets/%EC%84%BC%EC%84%9C%EC%95%94.png" alt="플렉스 센서 슬리브를 착용하고 덤벨을 드는 팔" width="1536" height="1024" loading="lazy" decoding="async"></div>
-    <figcaption><span class="d">움직임 감지</span></figcaption>
-   </figure>
-   <figure class="sys-f f-respond" data-rv style="--rvd:.08s">
+    <div class="sys-t"><h3>팔의 움직임을 읽는 센서</h3><p>팔에 부착된 플렉스 센서가 굽힘의 정도를 측정합니다.</p></div>
+   </article>
+   <article class="sys-row r-respond">
     <div class="sys-m"><img src="assets/hero-lamp-cutout.webp" alt="TRUE REP LAMP" width="580" height="1310" loading="lazy" decoding="async"></div>
-    <figcaption><span class="d">실시간 빛 반응</span></figcaption>
-   </figure>
-   <figure class="sys-f f-visual" data-rv style="--rvd:.16s">
+    <div class="sys-t"><h3>움직임에 반응하는 빛</h3><p>팔을 굽히는 정도에 따라 빛의 높이가 달라집니다. 화면을 보지 않고도 운동 상태를 확인할 수 있습니다.</p></div>
+   </article>
+   <article class="sys-row r-visual">
     <div class="sys-m sys-ui" aria-label="TRAIN 대시보드 컴포넌트">
      <div class="u-c u-stack"><span class="u-lab">Set Progress</span><b><span data-u="reps">0</span><small>/ 10</small></b><svg class="ar-stack"></svg></div>
      <div class="u-c u-radial"><span class="u-lab">Hold Time</span><b><span data-u="hold">0.0</span><small>s</small></b><svg class="ar-radial"></svg></div>
      <div class="u-c u-sig"><span class="u-lab">Movement Signal</span><svg class="ar-signal" preserveAspectRatio="none"></svg></div>
     </div>
-    <figcaption><span class="d">운동 데이터 시각화</span></figcaption>
-   </figure>
+    <div class="sys-t"><h3>한눈에 보는 운동 기록</h3><p>반복 횟수와 자세를 유지한 시간을 실시간으로 확인할 수 있습니다.</p></div>
+   </article>
   </div>
  </div>
 </section>
+<style id="mp-nav-menu">
+html body header .nc .submenu{background:rgba(10,10,10,.9)!important;border:1px solid #ffffff1f!important;border-radius:var(--mp-r-sm,4px)!important;box-shadow:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html body header .nc .submenu a{color:#D4D4D2!important;background:transparent!important;border-radius:2px!important;font-family:"Space Grotesk","Pretendard Variable",Pretendard,sans-serif}
+html body header .nc .submenu a:is(:hover,:focus-visible){color:#F2F2F0!important;background:#292929!important;outline:none}
+</style>
+<style id="mp-ar-train">
+@media(min-width:1024px){
+ html body #v-about #interaction .ar.ar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,3fr);grid-template-rows:auto auto auto;column-gap:clamp(24px,2.4vw,40px);align-items:start}
+ html body #v-about #interaction .ar-head{grid-column:1/3;grid-row:1;display:block;padding:0;border:0}
+ html body #v-about #interaction .ar-head h3{font-size:clamp(64px,6.4vw,120px)!important}
+ html body #v-about #interaction .ar-head .one{justify-self:auto;max-width:none;text-align:left;margin:clamp(16px,2.4svh,24px) 0 0!important}
+ html body #v-about #interaction .ar-stage{display:contents}
+ html body #v-about #interaction .ar-l{grid-column:1;grid-row:2;margin-top:clamp(48px,7svh,88px)}
+ html body #v-about #interaction .ar-r{grid-column:2;grid-row:2;margin-top:clamp(48px,7svh,88px);text-align:left}
+ html body #v-about #interaction .ar-num{font-size:clamp(44px,3.6vw,72px)}
+ html body #v-about #interaction :is(.ar-stack,.ar-radial){margin-left:0}
+ html body #v-about #interaction .ar-obj{grid-column:3;grid-row:1/3;align-self:stretch;height:auto}
+ html body #v-about #interaction .ar-sig{grid-column:1/-1;grid-row:3;margin-top:clamp(40px,6svh,72px);border-top:0}
+}
+</style>
 <style id="mp-system">
 html body #v-about #connected{position:relative;background:#0A0A0A!important;color:#F2F2F0;padding:var(--sec-gap,clamp(140px,26svh,260px)) clamp(16px,3.33vw,48px)!important;height:auto;min-height:0}
 html body #v-about #connected .sys-in{max-width:1344px;margin:0 auto}
-/* 01 Header: 좌측 정렬, 약 42% 너비, 우측은 여백 */
-html body #v-about #connected .sys-head{margin:0 auto clamp(96px,16svh,180px);text-align:center}
-html body #v-about #connected .sys-eye{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#777A7E!important}
+html body #v-about #connected .sys-head{margin:0 auto clamp(120px,18svh,200px);text-align:center}
 html body #v-about #connected h2{margin:0 0 18px!important;font-family:"Pretendard Variable",Pretendard,sans-serif!important;font-size:clamp(32px,3.6vw,64px)!important;line-height:1.15!important;font-weight:500!important;letter-spacing:-.04em!important;color:#F2F2F0!important;text-align:center!important}
 html body #v-about #connected .sys-head p{margin:0!important;font-family:"Pretendard Variable",Pretendard,sans-serif!important;font-size:clamp(18px,1.3vw,20px)!important;line-height:1.7!important;font-weight:400!important;letter-spacing:-.025em!important;color:#D4D4D2!important;text-align:center!important}
 @media(min-width:701px){html body #v-about #connected .sys-head :is(h2,p){white-space:nowrap}}
-/* 02 Image Strip: 25 / 45 / 30, 같은 높이 */
-html body #v-about #connected .sys-strip{--strip-h:clamp(420px,33vw,480px);--strip-gap:10px;display:grid;grid-template-columns:minmax(0,25fr) minmax(0,45fr) minmax(0,30fr);column-gap:var(--strip-gap)}
-html body #v-about #connected .sys-f{margin:0;min-width:0}
-html body #v-about #connected .sys-m{position:relative;height:var(--strip-h);background:#171717;overflow:hidden}
+/* 교차형 행: 12열, 이미지 7 : 텍스트 5, 텍스트는 이미지 수직 중앙 */
+html body #v-about #connected .sys-rows{display:grid;row-gap:clamp(120px,16svh,160px)}
+html body #v-about #connected .sys-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--mp-gutter,24px);align-items:center}
+html body #v-about #connected .sys-row>.sys-m{grid-column:1/8;grid-row:1}
+html body #v-about #connected .sys-row>.sys-t{grid-column:9/13;grid-row:1}
+html body #v-about #connected .r-respond>.sys-m{grid-column:6/13}
+html body #v-about #connected .r-respond>.sys-t{grid-column:1/5}
+html body #v-about #connected .sys-m{position:relative;aspect-ratio:3/2;background:#171717;overflow:hidden}
 html body #v-about #connected .sys-m>img{display:block;width:100%;height:100%}
-html body #v-about #connected .f-sense img{object-fit:cover;object-position:36% 72%}
-html body #v-about #connected .f-respond .sys-m{padding:clamp(28px,3.4vw,48px) 0}
-html body #v-about #connected .f-respond img{object-fit:contain;filter:grayscale(1)}
+html body #v-about #connected .r-sense img{object-fit:cover;mix-blend-mode:lighten}
+html body #v-about #connected .r-respond .sys-m{padding:clamp(28px,3.4vw,56px) 0}
+html body #v-about #connected .r-respond img{object-fit:contain;filter:grayscale(1)}
+html body #v-about #connected .sys-t{max-width:360px;text-align:left}
+html body #v-about #connected h3{margin:0 0 16px!important;font-family:"Pretendard Variable",Pretendard,sans-serif!important;font-size:clamp(32px,2.8vw,40px)!important;line-height:1.25!important;font-weight:500!important;letter-spacing:-.035em!important;color:#F2F2F0!important}
+html body #v-about #connected .sys-t p{margin:0!important;font-family:"Pretendard Variable",Pretendard,sans-serif!important;font-size:clamp(16px,1.2vw,18px)!important;line-height:1.7!important;font-weight:400!important;letter-spacing:-.02em!important;color:#D4D4D2!important}
 /* TRAIN UI */
-html body #v-about #connected .sys-ui{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(16px,1.6vw,24px);row-gap:clamp(20px,3svh,32px);padding:clamp(20px,2vw,32px)}
+html body #v-about #connected .sys-ui{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(16px,2vw,32px);row-gap:clamp(16px,2.4svh,28px);padding:clamp(20px,2.4vw,40px)}
 html body #v-about #connected .u-c{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 html body #v-about #connected .u-sig{grid-column:1/-1}
 html body #v-about #connected .u-lab{font:400 10px/14px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#777A7E}
-html body #v-about #connected .u-c b{font:500 clamp(18px,1.5vw,24px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;color:#F2F2F0}
+html body #v-about #connected .u-c b{font:500 clamp(18px,1.6vw,26px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;color:#F2F2F0}
 html body #v-about #connected .u-c b small{margin-left:4px;font:400 10px/1 "IBM Plex Mono",monospace;color:#777A7E}
 html body #v-about #connected .u-c svg{display:block;width:100%;flex:1 1 auto;min-height:0}
-html body #v-about #connected .u-sig svg{flex:none;height:clamp(64px,6vw,88px)}
-/* 03 Caption: 작은 번호 + 라벨, 좌측 정렬 */
-html body #v-about #connected figcaption{margin-top:16px;text-align:center}
-html body #v-about #connected figcaption .no{font:400 11px/1.4 "IBM Plex Mono",monospace;letter-spacing:.08em;color:#777A7E}
-html body #v-about #connected figcaption .no b{font-weight:500;color:#D4D4D2}
-html body #v-about #connected figcaption .d{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:clamp(14px,1.05vw,16px);line-height:1.5;letter-spacing:-.02em;color:#D4D4D2}
+html body #v-about #connected .u-sig svg{flex:none;height:clamp(56px,5.6vw,88px)}
+/* 등장: 스크립트가 준비된 경우에만 숨김(.sys-js) → 미지원 환경에서도 모두 표시 */
+html body #v-about #connected.sys-js .sys-row>*{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.22,.61,.36,1),transform .8s cubic-bezier(.22,.61,.36,1)}
+html body #v-about #connected.sys-js .sys-row>.sys-t{transition-delay:.12s}
+html body #v-about #connected.sys-js .sys-row.is-in>*{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html body #v-about #connected.sys-js .sys-row>*{opacity:1;transform:none;transition:none}}
 @media(max-width:700px){
- html body #v-about #connected .sys-head{width:100%;min-width:0;margin-bottom:clamp(56px,9svh,80px)}
- html body #v-about #connected .sys-strip{grid-template-columns:minmax(0,1fr);row-gap:28px}
- html body #v-about #connected .f-sense .sys-m{height:auto;aspect-ratio:4/3}
- html body #v-about #connected .f-respond .sys-m{height:clamp(400px,118vw,480px)}
- html body #v-about #connected .f-visual .sys-m{height:auto;min-height:300px}
+ html body #v-about #connected .sys-head{margin-bottom:clamp(72px,11svh,96px)}
+ html body #v-about #connected .sys-rows{row-gap:96px}
+ html body #v-about #connected .sys-row{grid-template-columns:minmax(0,1fr);row-gap:24px}
+ html body #v-about #connected .sys-row>.sys-m,html body #v-about #connected .r-respond>.sys-m{grid-column:1;grid-row:1}
+ html body #v-about #connected .sys-row>.sys-t,html body #v-about #connected .r-respond>.sys-t{grid-column:1;grid-row:2}
+ html body #v-about #connected .sys-ui{aspect-ratio:auto;min-height:300px}
  html body #v-about #connected .u-stack svg,html body #v-about #connected .u-radial svg{flex:none;height:110px}
 }
 </style>
 <script id="mp-system-js">
-/* The System — ABOUT 전용. TRAIN UI 컴포넌트를 Design System과 같은 데모 데이터로 표시하며 TRAIN·센서 데이터는 읽지 않는다. */
+/* System — ABOUT 전용. 행 등장(최초 1회)과 TRAIN UI 데모 데이터. TRAIN·센서 데이터는 읽지 않는다. */
 (()=>{
  const sec=document.getElementById('connected');if(!sec)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const q=c=>sec.querySelector(c),ui=q('.sys-ui'),nR=q('[data-u=reps]'),nH=q('[data-u=hold]');
+ /* 등장 */
+ if('IntersectionObserver' in window&&!reduce){
+  sec.classList.add('sys-js');
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target)}},{threshold:.2,rootMargin:'0px 0px -8% 0px'});
+  sec.querySelectorAll('.sys-row').forEach(r=>io.observe(r));
+ }
+ /* TRAIN UI 컴포넌트 */
  let g=null,run=false,last=0,raf=0;
  const init=()=>{if(g||!window.TrueRepArena)return;const A=window.TrueRepArena;g={s:A.stack(q('.u-stack svg')),r:A.radial(q('.u-radial svg')),sg:A.signal(q('.u-sig svg'),{range:[.18,.82]})}};
  const data=t=>{const u=t%18;return reduce?{lv:.62,reps:6,hold:6.4}:{lv:u<16?.5-.5*Math.cos(u*Math.PI/.8):0,reps:Math.min(10,Math.floor((u+.24)/1.6)),hold:Math.min(10,Math.max(0,(t%14)-1.84))}};
  const tick=t=>{raf=0;if(!run)return;if(t-last>=48){last=t;const d=data(t/1000);nR.textContent=String(d.reps);nH.textContent=d.hold.toFixed(1);
    for(let i=0;i<(reduce?40:1);i++){g.s.update(d.reps,d.lv);g.r.update(d.hold)}g.sg.push(d.lv)}
   if(!reduce)raf=requestAnimationFrame(tick)};
- new IntersectionObserver(es=>{for(const e of es){
+ if('IntersectionObserver' in window)new IntersectionObserver(es=>{for(const e of es){
   if(e.isIntersecting){init();if(!g)return;run=true;if(!raf)raf=requestAnimationFrame(tick)}
   else{run=false;if(raf){cancelAnimationFrame(raf);raf=0}}}},{threshold:.2}).observe(ui);
 })();
@@ -848,7 +881,7 @@ html body #v-about #connected figcaption .d{font-family:"Pretendard Variable",Pr
   <p><strong>TRUE REP</strong>은 반복하는 움직임과 유지하는 자세를 같은 리브 구조로 기록합니다.</p></div>
   <div class="arena">
    <article class="ar ar-break" data-ar="break">
-    <div class="ar-head"><h3><small lang="en">Dynamic Training</small>REP</h3><p class="one">반복하는 움직임을 하나씩 기록합니다.</p></div>
+    <div class="ar-head"><h3><small lang="ko">등장성</small>REP</h3><p class="one">반복하는 움직임을 하나씩 기록합니다.</p></div>
     <div class="ar-stage">
      <div class="ar-meter ar-l"><span class="ar-lab">Flexion Level</span><strong class="ar-num" data-v="level">0.00</strong><svg class="ar-flex" aria-hidden="true"></svg></div>
      <div class="ar-obj"><svg class="ixModel" id="brS" viewBox="0 0 300 340" aria-label="리브 기둥"></svg></div>
@@ -858,7 +891,7 @@ html body #v-about #connected figcaption .d{font-family:"Pretendard Variable",Pr
     <div class="mp-legacy" hidden><div class="ixMeter"><strong id="brL"></strong><svg id="brGauge" viewBox="0 0 160 44"></svg></div><div class="ixMeter"><strong id="brC"></strong><svg id="brGoal" viewBox="0 0 104 104"></svg><span id="brRate"></span></div><svg id="brPlot" viewBox="0 0 640 64" preserveAspectRatio="none"></svg></div>
    </article>
    <article class="ar ar-balance" data-ar="balance">
-    <div class="ar-head"><h3><small lang="en">Isometric Training</small>HOLD</h3><p class="one">일정한 자세를 유지하는 시간을 기록합니다.</p></div>
+    <div class="ar-head"><h3><small lang="ko">등척성</small>HOLD</h3><p class="one">일정한 자세를 유지하는 시간을 기록합니다.</p></div>
     <div class="ar-stage">
      <div class="ar-meter ar-l"><span class="ar-lab">Flexion Level</span><strong class="ar-num" data-v="level">0.00</strong><svg class="ar-flex" aria-hidden="true"></svg></div>
      <div class="ar-obj"><svg class="ixModel" id="baS" viewBox="0 0 300 340" aria-label="균형 링"></svg></div>
@@ -1473,7 +1506,7 @@ html body #v-about #connected figcaption .d{font-family:"Pretendard Variable",Pr
 <div class="workout">
  <div class="training-stage">
 <div class="trainHead">
-  <h1 id="trTraining">Dynamic Training</h1>
+  <h1 id="trTraining">REP</h1>
   <div class="modes" role="group" aria-label="운동 모드">
    <button type="button" data-mode="BREAK" aria-pressed="true">BREAK</button>
    <button type="button" data-mode="BALANCE" aria-pressed="false">BALANCE</button>
@@ -1770,7 +1803,7 @@ function createTrainingUI(){
  }).observe(plotBox);
  function reset(next){
   mode=next;iso=mode==='BALANCE';epoch=-1;history=[];latest=null;live=false;lastValue=undefined;lastDraw=-Infinity;
-  text('Training',iso?'Isometric Training':'Dynamic Training');
+  text('Training',iso?'HOLD':'REP');
   text('Gauge',iso?'Hold Time':'Set Progress');text('Unit',iso?'/ 10 s':'/ 10 reps');
 
 
@@ -3351,7 +3384,7 @@ header.compact:has(~ #v-about:not([hidden])) .nc b a:is(:hover,:focus-visible){c
 /* 모드 이름: 대형 REP / HOLD + 작은 보조 타이틀, 두 장면 같은 기준 */
 #v-about #interaction .arena{margin-top:0}
 #interaction .ar+.ar{margin-top:clamp(40px,6svh,72px)}
-#v-about #interaction .ar-head h3 small{display:block;margin:0 0 clamp(14px,2svh,22px);font-family:var(--mp-mono);font-size:12px;font-weight:400;line-height:1;letter-spacing:.12em;text-transform:uppercase;color:#A6A6A6}
+#v-about #interaction .ar-head h3 small{display:block;margin:0 0 clamp(14px,2svh,22px);font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:clamp(15px,1.1vw,18px);font-weight:500;line-height:1;letter-spacing:0;text-transform:none;color:#A6A6A6}
 /* CONSISTENT 마지막 장면: 실제 대시보드 UI (REP·HOLD 쇼케이스와 같은 컴포넌트·토큰) */
 #design-system .mp-cx-dash{display:none;position:absolute;inset:0;opacity:0;pointer-events:none;color:#F2F2F0}
 #design-system .mp-cx-dash>div{position:absolute;opacity:.5;transition:opacity .9s cubic-bezier(.2,.7,.2,1)}
@@ -3848,6 +3881,9 @@ html body #v-about #design-system .t-mode .cp-modes span.on{background:#111111!i
 html body #v-train{background:var(--ds-bg);color:var(--ds-ink);font-family:var(--ds-kr)}
 /* 제목 */
 html body #v-train h1{font-family:var(--ds-en);font-weight:500;letter-spacing:-.04em;color:var(--ds-ink)}
+#v-train h1#trTraining{font-size:clamp(56px,5.6vw,104px);line-height:.92}
+#v-train h1#trTraining::before{content:"등장성";display:block;margin:0 0 clamp(12px,1.6svh,18px);font-family:var(--ds-kr);font-size:clamp(15px,1.1vw,18px);font-weight:500;line-height:1;letter-spacing:0;color:var(--ds-fg2)}
+#v-train:has(.modes button[data-mode="BALANCE"][aria-pressed="true"]) h1#trTraining::before{content:"등척성"}
 /* 데이터 라벨: Plex Mono 대문자 */
 html body #v-train :is(.cell h2,.chart h2){font-family:var(--ds-mono);font-size:11px;line-height:1.4;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ds-fg2)}
 /* 수치: Space Grotesk, 단위: Plex Mono */
@@ -3917,8 +3953,66 @@ html body #liveDialog .lv-row button:hover{background:#111111;color:#FFFFFF}
 html body #liveDialog button:focus-visible{outline:2px solid #111111;outline-offset:2px}
 /* TRAIN 화면일 때만 내비 워드마크를 모노크롬으로 */
 body:has(#v-train:not([hidden])){background:#FFFFFF}
-body:has(#v-train:not([hidden])) header .wm{color:#111111}
-body:has(#v-train:not([hidden])) header .nc a:is(:hover,:focus-visible){color:#111111}
+/* 내비게이션: ABOUT 다크 바와 통일 (TRAIN 화면일 때만) */
+header:has(~ #v-train:not([hidden])){background:rgba(10,10,10,.82)!important;border-color:#ffffff1f!important;border-radius:var(--mp-r-sm,4px)!important;box-shadow:none!important}
+header:has(~ #v-train:not([hidden])) :is(.wm,.nc b a){color:#F2F2F0!important}
+header:has(~ #v-train:not([hidden])) .wm{font-family:"Space Grotesk","Pretendard Variable",sans-serif;letter-spacing:.02em}
+header:has(~ #v-train:not([hidden])) .nc b a:is(:hover,:focus-visible){color:#FFFFFF!important}
+/* ===== 데스크톱 공간 구성: 좌측 40% 정보·조작 / 우측 60% Unity =====
+   래퍼(.trainHead .deck .rail .focus)를 display:contents로 풀어 기존 요소를 하나의 그리드에 배치 (DOM·ID·JS 변경 없음) */
+@media(min-width:1024px){
+ html body #v-train .training-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,3fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:clamp(24px,2.4vw,40px);row-gap:0;align-items:start;padding-bottom:clamp(24px,4svh,48px)}
+ html body #v-train :is(.trainHead,.deck,.deck>.rail,.deck>.focus){display:contents}
+ html body #v-train h1{grid-column:1/3;grid-row:1;align-self:center;margin:0}
+ html body #v-train .modes{grid-column:3;grid-row:1;justify-self:end;align-self:center}
+ /* 조작: 좌측 상단, 2열 */
+ html body #v-train #liveConnect,html body #v-train #sensorConnect{position:static;grid-row:2;justify-self:stretch;align-self:start;margin-top:clamp(24px,3.6svh,40px);padding:12px 16px;font-size:13px;text-align:center}
+ html body #v-train #liveConnect{grid-column:1}
+ html body #v-train #sensorConnect{grid-column:2}
+ /* 데이터: 2열 내부 그리드, 카드 없이 여백·타이포그래피로 구분 */
+ html body #v-train .deck .cell{align-items:flex-start;justify-content:flex-start;text-align:left;gap:12px;margin-top:clamp(48px,7svh,88px)}
+ html body #v-train .deck .readout{grid-column:1;grid-row:3}
+ html body #v-train .deck .ringCard{grid-column:2;grid-row:3;height:auto}
+ html body #v-train .deck .rail:not(.goal) .cell:not(.readout){grid-column:1/3;grid-row:4;margin-top:clamp(40px,6svh,72px)}
+ html body #v-train .deck :is(#trFlex,#trScore){font-size:clamp(44px,3.6vw,72px);line-height:1}
+ html body #v-train .deck #trTarget{font-size:clamp(24px,1.9vw,34px)}
+ html body #v-train .deck :is(#trTicksUI,#trZone){width:100%;max-width:none}
+ html body #v-train .deck .dial{align-items:flex-start;justify-content:flex-start}
+ html body #v-train .deck .dial svg{width:clamp(96px,8vw,128px);height:clamp(96px,8vw,128px)}
+ html body #v-train .deck #trAchievement{align-self:flex-start}
+ /* 하단: 현재 상태 + 실시간 안내 */
+ html body #v-train .focus>.trow{display:flex!important;position:static;grid-column:1/3;grid-row:6;justify-content:flex-start;margin-top:clamp(40px,6svh,72px);pointer-events:auto}
+ html body #v-train .cue{grid-column:1/3;grid-row:7;text-align:left;margin:10px 0 0;font-size:clamp(18px,1.4vw,24px)}
+ /* 우측: Unity — 페이지와 같은 흰 배경, 경계 없음 */
+ html body #v-train .unity{grid-column:3;grid-row:2/8;align-self:stretch;height:auto;min-height:clamp(480px,calc(100svh - 240px),900px);margin:0}
+ html body #v-train .chart{margin-top:clamp(40px,6svh,72px)}
+}
+</style>
+<style id="train-connect">
+/* connection UI: text + small icon, no frame */
+html body #v-train #sensorConnect,html body #liveConnect{display:inline-flex;align-items:center;gap:10px;padding:6px 0;border:0!important;border-radius:0;background:transparent!important;color:var(--ds-ink)!important;font-family:var(--ds-kr);font-size:13px;font-weight:500;line-height:18px;text-align:left;box-shadow:none}
+html body #v-train #sensorConnect:hover,html body #liveConnect:hover{background:transparent!important;color:var(--ds-ink)!important;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+html body #v-train #sensorConnect:focus-visible,html body #liveConnect:focus-visible{outline:2px solid var(--ds-ink);outline-offset:4px}
+html body #v-train #sensorConnect::before{content:"";flex:none;width:10px;height:10px;box-sizing:border-box;border:1.5px solid var(--ds-fg3);border-radius:50%;background:transparent;transition:background .2s,border-color .2s}
+html body #v-train #sensorConnect[aria-pressed=true]::before{border-color:var(--ds-ink);background:var(--ds-ink)}
+html body #liveConnect::before,html body #liveConnect[data-on="true"]::before{content:"";display:block;flex:none;width:8px;height:12px;margin:0;box-sizing:border-box;border:1.5px solid var(--ds-fg3);border-radius:2px;background:transparent;vertical-align:0;transition:background .2s,border-color .2s}
+html body #liveConnect[data-on="true"]::before{border-color:var(--ds-ink);background:var(--ds-ink)}
+html body #v-train .source:before{border-radius:50%}
+@media(max-width:1023.98px){
+ html body #v-train .deck>.focus{display:contents}
+ html body #v-train .deck>.focus>.unity{grid-column:1/-1;grid-row:1;flex:none;height:calc(clamp(300px,48vw,370px) - 24px);min-height:0}
+ html body #v-train .deck>.focus>.cue{grid-column:1/-1;grid-row:2}
+ html body #v-train .deck>.rail:not(.goal){grid-column:1;grid-row:3}
+ html body #v-train .deck>.rail.goal{grid-column:2;grid-row:3}
+ html body #v-train #sensorConnect,html body #v-train #liveConnect{position:static;grid-row:4;justify-self:start;align-self:start;margin-top:clamp(20px,3svh,32px)}
+ html body #v-train #sensorConnect{grid-column:1}
+ html body #v-train #liveConnect{grid-column:2}
+}
+@media(min-width:1024px){
+ html body #v-train #liveConnect,html body #v-train #sensorConnect{grid-row:5;justify-self:start;align-self:start;margin-top:clamp(32px,4.4svh,48px);padding:6px 0;font-size:13px}
+ html body #v-train #sensorConnect{grid-column:1}
+ html body #v-train #liveConnect{grid-column:2}
+}
 </style>
 </body>
 </html>
